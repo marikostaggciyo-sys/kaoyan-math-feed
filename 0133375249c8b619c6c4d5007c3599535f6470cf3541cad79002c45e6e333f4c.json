@@ -1,0 +1,1 @@
+[{"id":"cloud-limit-001","examTag":"math2","subject":"高数","question":"当 $x \\to 0$ 时，$\\dfrac{e^x-1-x}{x^2}$ 的极限是多少？","options":["$0$","$1/2$","$1$","不存在"],"answerIndex":1,"explanation":"由 $e^x=1+x+x^2/2+o(x^2)$，减去常数项和一次项后，分子首项是 $x^2/2$。两边除以 $x^2$，极限为 $1/2$。"}]

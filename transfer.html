@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>数学作业 · 同步助手</title>
+<style>body{font:16px/1.7 system-ui;color:#142c50;background:#eff5fe;margin:0 auto;padding:6vh 20px;max-width:510px}main{background:white;padding:24px;border-radius:24px;box-shadow:0 12px 40px #21487610}h1{font-size:26px;margin:6px 0}small{color:#2964bf;font-weight:bold}p{color:#526986}textarea{box-sizing:border-box;width:100%;border:1px solid #bdcce1;border-radius:12px;background:#f7faff;padding:15px;font-size:16px}button,a{display:block;box-sizing:border-box;text-align:center;font:inherit;text-decoration:none;padding:11px 8px;width:100%;border:0;border-radius:12px;color:white;background:#2561ce;margin:12px 0}#clear{background:#edf3fc;color:#225299}[hidden]{display:none}</style>
+<main><small>小崔说数　/　同步助手</small><h1>把作业保存为 PDF</h1>
+<p>在应用里点「同步」→「生成同步码」→「复制同步码」，再回到这里粘贴。仅处理你自己生成的同步码。</p>
+<textarea id="code" rows="4" autocomplete="off" spellcheck="false" placeholder="长按粘贴 MATH41: 开头的同步码" aria-label="同步码"></textarea>
+<p role="status" id="msg">转换在本机完成。分享前请核对接收应用和账号。</p>
+<button hidden id="share">分享给云端硬盘或 AI</button><a hidden id="save">保存 PDF</a><button id="clear">清空本页</button>
+<p>若未出现分享按钮，请先保存 PDF，再上传到 Google Drive 或直接发到对话。完成后请清空本页和剪贴板。</p></main>
+<script>
+const $=id=>document.getElementById(id),code=$('code'),save=$('save'),share=$('share'),msg=$('msg');let file;
+function reset(){if(save.href)URL.revokeObjectURL(save.href);save.removeAttribute('href');share.hidden=save.hidden=true;file=null;code.value='';msg.textContent='已清空本页'}
+$('clear').onclick=reset;window.addEventListener('pagehide',reset);
+code.oninput=()=>{
+ const s=code.value.trim();reset();
+ try{
+ if(!s.startsWith('MATH41:')||s.length>600000)throw Error();
+ const str=atob(s.slice(7));if(!str.startsWith('%PDF-')||!str.trimEnd().endsWith('%%EOF'))throw Error();
+ file=new File([Uint8Array.from(str,x=>x.charCodeAt(0))],'数学作业-'+Date.now()+'.pdf',{type:'application/pdf'});
+ save.href=URL.createObjectURL(file);save.download=file.name;save.hidden=false;msg.textContent='已还原 '+Math.ceil(file.size/1024)+' KB 的作业，尚未上传。';
+ share.hidden=!navigator.canShare?.({files:[file]});
+ }catch{msg.textContent='同步码不完整，请回到应用重新复制，或减少勾选。'}
+};
+share.onclick=async()=>{try{await navigator.share({files:[file]});msg.textContent='请到接收应用确认文件是否已保存。'}catch{msg.textContent='分享未完成。可以先保存 PDF。'}};
+</script></html>
